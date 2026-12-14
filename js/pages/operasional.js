@@ -1,4 +1,4 @@
-/* operasional.js — Modul Operasional: Data Ikan & Stok, Monitoring Kondisi Ikan, Produksi, Panen, Kegiatan Perusahaan. */
+/* operasional.js — Modul Operasional: Data Ikan & Stok, Monitoring Kondisi Ikan, Produksi, Panen, Kegiatan Perusahaan (+ Cetak/PDF). */
 (function (w) {
   'use strict';
   var K = w.KNMP;
@@ -56,7 +56,8 @@
         ctx.el.innerHTML =
           '<div class="page-head">' +
             '<div><h1 class="page-title">Data Ikan &amp; Stok</h1><p class="page-sub">Kelola pencatatan penerimaan ikan, berat, satuan, lokasi, kondisi, jenis penanganan, dan status publikasi.</p></div>' +
-            '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+            '<div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap">' +
+              '<button type="button" class="btn btn-outline" id="btn-fish-print">' + w.ico('print', 16) + ' Cetak / PDF</button>' +
               '<button type="button" class="btn btn-outline" id="btn-fish-exp">' + w.ico('download', 16) + ' Ekspor Excel</button>' +
               '<button type="button" class="btn btn-primary" id="btn-fish-add">' + w.ico('plus', 16) + ' Tambah Data Ikan</button>' +
             '</div>' +
@@ -67,7 +68,7 @@
             '<div class="card card-sm kpi-card emerald"><div><div class="kpi-lbl">Total Berat</div><div class="kpi-val tnum">' + K.fmtNum(totBerat) + '</div></div><div class="kpi-ico">' + w.ico('assessment', 20) + '</div></div>' +
             (showVal ? '<div class="card card-sm kpi-card violet"><div><div class="kpi-lbl">Estimasi Nilai</div><div class="kpi-val tnum" style="font-size:20px">' + K.fmtRp(totVal) + '</div></div><div class="kpi-ico">' + w.ico('handshake', 20) + '</div></div>' : '') +
           '</div>' +
-          '<div class="card card-sm" style="margin-bottom:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px">' +
+          '<div class="card card-sm no-print" style="margin-bottom:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px">' +
             '<input type="search" id="f-q" class="form-control" placeholder="Cari spesies, lokasi, catatan..." value="' + esc(st.q) + '">' +
             '<select id="f-sp" class="form-control"><option value="">Semua Spesies</option>' + (m.species || []).filter(function (x) { return x.active !== 'false'; }).map(function (s) { return '<option value="' + esc(s.speciesId) + '"' + (st.sp === s.speciesId ? ' selected' : '') + '>' + esc(s.nama) + '</option>'; }).join('') + '</select>' +
             '<select id="f-loc" class="form-control"><option value="">Semua Lokasi</option>' + (m.locations || []).filter(function (x) { return x.active !== 'false'; }).map(function (l) { return '<option value="' + esc(l.locationId) + '"' + (st.loc === l.locationId ? ' selected' : '') + '>' + esc(l.namaLokasi) + '</option>'; }).join('') + '</select>' +
@@ -105,7 +106,7 @@
               '<td>' + esc(l.namaLokasi || r.lokasiId || '-') + '</td>' +
               '<td>' + condBadge(c.namaKondisi || r.kondisiId || '-') + '</td>' +
               '<td>' + pubBadge(r.publicationStatus) + '</td>' +
-              '<td style="text-align:right;white-space:nowrap"><button type="button" class="btn btn-outline btn-sm btn-edit" data-id="' + esc(r.id) + '">' + w.ico('edit', 14) + ' Edit</button></td>' +
+              '<td class="no-print" style="text-align:right;white-space:nowrap"><button type="button" class="btn btn-outline btn-sm btn-edit" data-id="' + esc(r.id) + '">' + w.ico('edit', 14) + ' Edit</button></td>' +
             '</tr>';
           }).join('');
 
@@ -119,12 +120,12 @@
                 pubBadge(r.publicationStatus) +
               '</div>' +
               '<div style="display:flex;justify-content:space-between;font-size:13px"><span>' + K.fmtNum(r.jumlah) + ' ekor · <strong>' + K.fmtNum(r.berat) + ' ' + esc(u.simbol || 'kg') + '</strong></span><span>' + esc(l.namaLokasi || '-') + '</span></div>' +
-              '<div style="display:flex;justify-content:space-between;align-items:center">' + condBadge(c.namaKondisi || '-') + '<button type="button" class="btn btn-outline btn-sm btn-edit" data-id="' + esc(r.id) + '">Edit</button></div>' +
+              '<div style="display:flex;justify-content:space-between;align-items:center">' + condBadge(c.namaKondisi || '-') + '<button type="button" class="btn btn-outline btn-sm btn-edit no-print" data-id="' + esc(r.id) + '">Edit</button></div>' +
             '</div>';
           }).join('');
 
           mount.innerHTML =
-            '<div class="table-wrap desktop-table"><table class="data-table"><thead><tr><th>Foto</th><th>Spesies &amp; Penanganan</th><th>Tanggal</th><th style="text-align:right">Jumlah</th><th style="text-align:right">Berat</th>' + (showVal ? '<th style="text-align:right">Nilai (Rp)</th>' : '') + '<th>Lokasi</th><th>Kondisi</th><th>Publikasi</th><th style="text-align:right">Aksi</th></tr></thead><tbody>' + trs + '</tbody></table></div>' +
+            '<div class="table-wrap desktop-table"><table class="data-table"><thead><tr><th>Foto</th><th>Spesies &amp; Penanganan</th><th>Tanggal</th><th style="text-align:right">Jumlah</th><th style="text-align:right">Berat</th>' + (showVal ? '<th style="text-align:right">Nilai (Rp)</th>' : '') + '<th>Lokasi</th><th>Kondisi</th><th>Publikasi</th><th class="no-print" style="text-align:right">Aksi</th></tr></thead><tbody>' + trs + '</tbody></table></div>' +
             '<div class="mobile-cards">' + cards + '</div>';
           K.UI.hydrateDriveImages(mount);
         }
@@ -216,6 +217,7 @@
         ctx.el.querySelector('#f-sp').addEventListener('change', function (e) { st.sp = e.target.value; paint(); });
         ctx.el.querySelector('#f-loc').addEventListener('change', function (e) { st.loc = e.target.value; paint(); });
         ctx.el.querySelector('#f-cond').addEventListener('change', function (e) { st.cond = e.target.value; paint(); });
+        ctx.el.querySelector('#btn-fish-print').onclick = function () { w.print(); };
         ctx.el.querySelector('#btn-fish-add').onclick = function () { openForm(null); };
         ctx.el.querySelector('#btn-fish-exp').onclick = function () {
           var headers = ['ID', 'Spesies', 'Tanggal', 'Jumlah', 'Berat', 'Satuan', 'Lokasi', 'Kondisi', 'Publikasi'];
@@ -255,8 +257,8 @@
 
         ctx.el.innerHTML =
           '<div class="page-head"><div><h1 class="page-title">Monitoring Kondisi Ikan</h1><p class="page-sub">Observasi mutu, kesehatan ikan hidup, suhu penyimpanan, dan tindak lanjut.</p></div>' +
-          '<button type="button" class="btn btn-primary" id="btn-cnd-add">' + w.ico('plus', 16) + ' Catat Kondisi</button></div>' +
-          '<div class="tabs" style="margin-bottom:16px" id="cnd-tabs">' +
+          '<div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn btn-outline" id="btn-cnd-print">' + w.ico('print', 16) + ' Cetak / PDF</button><button type="button" class="btn btn-primary" id="btn-cnd-add">' + w.ico('plus', 16) + ' Catat Kondisi</button></div></div>' +
+          '<div class="tabs no-print" style="margin-bottom:16px" id="cnd-tabs">' +
             ['ALL', 'Baik', 'Perlu Dipantau', 'Kritis', 'Selesai'].map(function (k) {
               return '<button type="button" class="tab-btn ' + (st.filter === k ? 'active' : '') + '" data-f="' + k + '">' + (k === 'ALL' ? 'Semua' : k) + ' (' + (counts[k] || 0) + ')</button>';
             }).join('') +
@@ -266,13 +268,13 @@
           var list = rows.filter(function (r) { return st.filter === 'ALL' || r.statusKondisi === st.filter; });
           var mount = ctx.el.querySelector('#cnd-mount');
           if (!list.length) { mount.innerHTML = '<div class="card" style="text-align:center;color:var(--muted)">Belum ada catatan kondisi.</div>'; return; }
-          mount.innerHTML = '<div class="table-wrap desktop-table"><table class="data-table"><thead><tr><th>Foto</th><th>Spesies</th><th>Status</th><th>Tanggal</th><th>Lokasi</th><th>Deskripsi &amp; Tindak Lanjut</th><th style="text-align:right">Aksi</th></tr></thead><tbody>' +
+          mount.innerHTML = '<div class="table-wrap desktop-table"><table class="data-table"><thead><tr><th>Foto</th><th>Spesies</th><th>Status</th><th>Tanggal</th><th>Lokasi</th><th>Deskripsi &amp; Tindak Lanjut</th><th class="no-print" style="text-align:right">Aksi</th></tr></thead><tbody>' +
             list.map(function (r) {
               var l = lMap[r.lokasiId] || {};
-              return '<tr><td>' + thumbHtml(r.dokumentasiFileId, false) + '</td><td><strong>' + esc(r.namaIkan) + '</strong><div style="font-size:12px;color:var(--muted)">' + esc(r.conditionRecordId) + '</div></td><td>' + condBadge(r.statusKondisi) + '</td><td class="tnum">' + K.fmtDate(r.tanggalObservasi) + '</td><td>' + esc(l.namaLokasi || r.lokasiId || '-') + '</td><td><div>' + esc(r.deskripsi) + '</div><div style="font-size:12px;color:var(--primary)">Tindak lanjut: ' + esc(r.tindakLanjut || '-') + '</div></td><td style="text-align:right"><button type="button" class="btn btn-outline btn-sm btn-cedit" data-id="' + esc(r.id) + '">Edit</button></td></tr>';
+              return '<tr><td>' + thumbHtml(r.dokumentasiFileId, false) + '</td><td><strong>' + esc(r.namaIkan) + '</strong><div style="font-size:12px;color:var(--muted)">' + esc(r.conditionRecordId) + '</div></td><td>' + condBadge(r.statusKondisi) + '</td><td class="tnum">' + K.fmtDate(r.tanggalObservasi) + '</td><td>' + esc(l.namaLokasi || r.lokasiId || '-') + '</td><td><div>' + esc(r.deskripsi) + '</div><div style="font-size:12px;color:var(--primary)">Tindak lanjut: ' + esc(r.tindakLanjut || '-') + '</div></td><td class="no-print" style="text-align:right"><button type="button" class="btn btn-outline btn-sm btn-cedit" data-id="' + esc(r.id) + '">Edit</button></td></tr>';
             }).join('') + '</tbody></table></div>' +
             '<div class="mobile-cards">' + list.map(function (r) {
-              return '<div class="card card-sm" style="display:grid;gap:6px"><div style="display:flex;justify-content:space-between"><strong>' + esc(r.namaIkan) + '</strong>' + condBadge(r.statusKondisi) + '</div><div style="font-size:12px;color:var(--muted)">' + K.fmtDate(r.tanggalObservasi) + ' · ' + esc((lMap[r.lokasiId] && lMap[r.lokasiId].namaLokasi) || '-') + '</div><p>' + esc(r.deskripsi) + '</p><button type="button" class="btn btn-outline btn-sm btn-cedit" data-id="' + esc(r.id) + '">Edit</button></div>';
+              return '<div class="card card-sm" style="display:grid;gap:6px"><div style="display:flex;justify-content:space-between"><strong>' + esc(r.namaIkan) + '</strong>' + condBadge(r.statusKondisi) + '</div><div style="font-size:12px;color:var(--muted)">' + K.fmtDate(r.tanggalObservasi) + ' · ' + esc((lMap[r.lokasiId] && lMap[r.lokasiId].namaLokasi) || '-') + '</div><p>' + esc(r.deskripsi) + '</p><button type="button" class="btn btn-outline btn-sm btn-cedit no-print" data-id="' + esc(r.id) + '">Edit</button></div>';
             }).join('') + '</div>';
           K.UI.hydrateDriveImages(mount);
         }
@@ -312,6 +314,7 @@
           ctx.el.querySelectorAll('#cnd-tabs .tab-btn').forEach(function (t) { t.classList.toggle('active', t === b); });
           paint();
         });
+        ctx.el.querySelector('#btn-cnd-print').onclick = function () { w.print(); };
         ctx.el.querySelector('#btn-cnd-add').onclick = function () { openForm(null); };
         ctx.el.addEventListener('click', function (e) {
           var b = e.target.closest('.btn-cedit'); if (!b) return;
@@ -335,15 +338,15 @@
 
         ctx.el.innerHTML =
           '<div class="page-head"><div><h1 class="page-title">Produksi &amp; Pengolahan</h1><p class="page-sub">Catat bahan baku, hasil produk jadi, penanggung jawab, dan dokumentasi pengolahan.</p></div>' +
-          '<button type="button" class="btn btn-primary" id="btn-prd-add">' + w.ico('plus', 16) + ' Tambah Produksi</button></div>' +
-          '<div class="table-wrap desktop-table"><table class="data-table"><thead><tr><th>Foto</th><th>Tanggal</th><th>Spesies &amp; Proses</th><th style="text-align:right">Bahan Baku</th><th style="text-align:right">Produk Jadi</th>' + (showVal ? '<th style="text-align:right">Nilai (Rp)</th>' : '') + '<th>Penanggung Jawab</th><th style="text-align:right">Aksi</th></tr></thead><tbody>' +
+          '<div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn btn-outline" id="btn-prd-print">' + w.ico('print', 16) + ' Cetak / PDF</button><button type="button" class="btn btn-primary" id="btn-prd-add">' + w.ico('plus', 16) + ' Tambah Produksi</button></div></div>' +
+          '<div class="table-wrap desktop-table"><table class="data-table"><thead><tr><th>Foto</th><th>Tanggal</th><th>Spesies &amp; Proses</th><th style="text-align:right">Bahan Baku</th><th style="text-align:right">Produk Jadi</th>' + (showVal ? '<th style="text-align:right">Nilai (Rp)</th>' : '') + '<th>Penanggung Jawab</th><th class="no-print" style="text-align:right">Aksi</th></tr></thead><tbody>' +
             (rows.length ? rows.map(function (r) {
               var sp = spMap[r.speciesId] || {};
-              return '<tr><td>' + thumbHtml(r.dokumentasiFileId, false) + '</td><td class="tnum">' + K.fmtDate(r.tanggal) + '</td><td><strong>' + esc(sp.nama || '-') + '</strong><div style="font-size:12px;color:var(--teal);font-weight:600">' + esc(r.jenisProduk) + '</div></td><td class="tnum" style="text-align:right">' + K.fmtNum(r.bahanBaku) + ' kg</td><td class="tnum" style="text-align:right"><strong>' + K.fmtNum(r.produkJadi || r.berat) + ' kg</strong></td>' + (showVal ? '<td class="tnum" style="text-align:right">' + (r.nilaiEstimasi ? K.fmtRp(r.nilaiEstimasi) : '-') + '</td>' : '') + '<td>' + esc(r.penanggungJawab) + '</td><td style="text-align:right"><button type="button" class="btn btn-outline btn-sm btn-pedit" data-id="' + esc(r.id) + '">Edit</button></td></tr>';
+              return '<tr><td>' + thumbHtml(r.dokumentasiFileId, false) + '</td><td class="tnum">' + K.fmtDate(r.tanggal) + '</td><td><strong>' + esc(sp.nama || '-') + '</strong><div style="font-size:12px;color:var(--teal);font-weight:600">' + esc(r.jenisProduk) + '</div></td><td class="tnum" style="text-align:right">' + K.fmtNum(r.bahanBaku) + ' kg</td><td class="tnum" style="text-align:right"><strong>' + K.fmtNum(r.produkJadi || r.berat) + ' kg</strong></td>' + (showVal ? '<td class="tnum" style="text-align:right">' + (r.nilaiEstimasi ? K.fmtRp(r.nilaiEstimasi) : '-') + '</td>' : '') + '<td>' + esc(r.penanggungJawab) + '</td><td class="no-print" style="text-align:right"><button type="button" class="btn btn-outline btn-sm btn-pedit" data-id="' + esc(r.id) + '">Edit</button></td></tr>';
             }).join('') : '<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:24px">Belum ada data produksi.</td></tr>') +
           '</tbody></table></div>' +
           '<div class="mobile-cards">' + rows.map(function (r) {
-            return '<div class="card card-sm" style="display:grid;gap:6px"><div style="display:flex;justify-content:space-between"><strong>' + esc(r.jenisProduk) + '</strong><span class="tnum">' + K.fmtDate(r.tanggal) + '</span></div><div>Bahan Baku: ' + K.fmtNum(r.bahanBaku) + ' kg → Jadi: <strong>' + K.fmtNum(r.produkJadi) + ' kg</strong></div><div style="font-size:12px;color:var(--muted)">PJ: ' + esc(r.penanggungJawab) + '</div><button type="button" class="btn btn-outline btn-sm btn-pedit" data-id="' + esc(r.id) + '">Edit</button></div>';
+            return '<div class="card card-sm" style="display:grid;gap:6px"><div style="display:flex;justify-content:space-between"><strong>' + esc(r.jenisProduk) + '</strong><span class="tnum">' + K.fmtDate(r.tanggal) + '</span></div><div>Bahan Baku: ' + K.fmtNum(r.bahanBaku) + ' kg → Jadi: <strong>' + K.fmtNum(r.produkJadi) + ' kg</strong></div><div style="font-size:12px;color:var(--muted)">PJ: ' + esc(r.penanggungJawab) + '</div><button type="button" class="btn btn-outline btn-sm btn-pedit no-print" data-id="' + esc(r.id) + '">Edit</button></div>';
           }).join('') + '</div>';
 
         function openForm(item) {
@@ -378,6 +381,7 @@
               .catch(function (err) { K.UI.toast(err.message, 'err'); });
           });
         }
+        ctx.el.querySelector('#btn-prd-print').onclick = function () { w.print(); };
         ctx.el.querySelector('#btn-prd-add').onclick = function () { openForm(null); };
         ctx.el.addEventListener('click', function (e) {
           var b = e.target.closest('.btn-pedit'); if (!b) return;
@@ -401,15 +405,15 @@
 
         ctx.el.innerHTML =
           '<div class="page-head"><div><h1 class="page-title">Manajemen Panen</h1><p class="page-sub">Pencatatan hasil panen/pendaratan per tanggal, lokasi, spesies, berat, dan penanggung jawab.</p></div>' +
-          '<button type="button" class="btn btn-primary" id="btn-hrv-add">' + w.ico('plus', 16) + ' Catat Panen</button></div>' +
-          '<div class="table-wrap desktop-table"><table class="data-table"><thead><tr><th>Foto</th><th>Tanggal</th><th>Spesies</th><th>Lokasi</th><th style="text-align:right">Jumlah</th><th style="text-align:right">Berat</th>' + (showVal ? '<th style="text-align:right">Nilai (Rp)</th>' : '') + '<th>Penanggung Jawab</th><th style="text-align:right">Aksi</th></tr></thead><tbody>' +
+          '<div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn btn-outline" id="btn-hrv-print">' + w.ico('print', 16) + ' Cetak / PDF</button><button type="button" class="btn btn-primary" id="btn-hrv-add">' + w.ico('plus', 16) + ' Catat Panen</button></div></div>' +
+          '<div class="table-wrap desktop-table"><table class="data-table"><thead><tr><th>Foto</th><th>Tanggal</th><th>Spesies</th><th>Lokasi</th><th style="text-align:right">Jumlah</th><th style="text-align:right">Berat</th>' + (showVal ? '<th style="text-align:right">Nilai (Rp)</th>' : '') + '<th>Penanggung Jawab</th><th class="no-print" style="text-align:right">Aksi</th></tr></thead><tbody>' +
             (rows.length ? rows.map(function (r) {
               var sp = spMap[r.speciesId] || {}, u = uMap[r.unitId] || {}, l = lMap[r.lokasiId] || {};
-              return '<tr><td>' + thumbHtml(r.dokumentasiFileId, false) + '</td><td class="tnum">' + K.fmtDate(r.tanggal) + '</td><td><strong>' + esc(sp.nama || r.speciesId) + '</strong></td><td>' + esc(l.namaLokasi || r.lokasiId || '-') + '</td><td class="tnum" style="text-align:right">' + K.fmtNum(r.jumlah) + '</td><td class="tnum" style="text-align:right"><strong>' + K.fmtNum(r.berat) + ' ' + esc(u.simbol || 'kg') + '</strong></td>' + (showVal ? '<td class="tnum" style="text-align:right">' + (r.nilaiEstimasi ? K.fmtRp(r.nilaiEstimasi) : '-') + '</td>' : '') + '<td>' + esc(r.penanggungJawab) + '</td><td style="text-align:right"><button type="button" class="btn btn-outline btn-sm btn-hedit" data-id="' + esc(r.id) + '">Edit</button></td></tr>';
+              return '<tr><td>' + thumbHtml(r.dokumentasiFileId, false) + '</td><td class="tnum">' + K.fmtDate(r.tanggal) + '</td><td><strong>' + esc(sp.nama || r.speciesId) + '</strong></td><td>' + esc(l.namaLokasi || r.lokasiId || '-') + '</td><td class="tnum" style="text-align:right">' + K.fmtNum(r.jumlah) + '</td><td class="tnum" style="text-align:right"><strong>' + K.fmtNum(r.berat) + ' ' + esc(u.simbol || 'kg') + '</strong></td>' + (showVal ? '<td class="tnum" style="text-align:right">' + (r.nilaiEstimasi ? K.fmtRp(r.nilaiEstimasi) : '-') + '</td>' : '') + '<td>' + esc(r.penanggungJawab) + '</td><td class="no-print" style="text-align:right"><button type="button" class="btn btn-outline btn-sm btn-hedit" data-id="' + esc(r.id) + '">Edit</button></td></tr>';
             }).join('') : '<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:24px">Belum ada catatan panen.</td></tr>') +
           '</tbody></table></div>' +
           '<div class="mobile-cards">' + rows.map(function (r) {
-            return '<div class="card card-sm" style="display:grid;gap:6px"><div style="display:flex;justify-content:space-between"><strong>' + esc((spMap[r.speciesId] && spMap[r.speciesId].nama) || r.speciesId) + '</strong><span class="tnum">' + K.fmtDate(r.tanggal) + '</span></div><div>' + K.fmtNum(r.berat) + ' kg · ' + esc((lMap[r.lokasiId] && lMap[r.lokasiId].namaLokasi) || '-') + '</div><button type="button" class="btn btn-outline btn-sm btn-hedit" data-id="' + esc(r.id) + '">Edit</button></div>';
+            return '<div class="card card-sm" style="display:grid;gap:6px"><div style="display:flex;justify-content:space-between"><strong>' + esc((spMap[r.speciesId] && spMap[r.speciesId].nama) || r.speciesId) + '</strong><span class="tnum">' + K.fmtDate(r.tanggal) + '</span></div><div>' + K.fmtNum(r.berat) + ' kg · ' + esc((lMap[r.lokasiId] && lMap[r.lokasiId].namaLokasi) || '-') + '</div><button type="button" class="btn btn-outline btn-sm btn-hedit no-print" data-id="' + esc(r.id) + '">Edit</button></div>';
           }).join('') + '</div>';
 
         function openForm(item) {
@@ -444,6 +448,7 @@
               .catch(function (err) { K.UI.toast(err.message, 'err'); });
           });
         }
+        ctx.el.querySelector('#btn-hrv-print').onclick = function () { w.print(); };
         ctx.el.querySelector('#btn-hrv-add').onclick = function () { openForm(null); };
         ctx.el.addEventListener('click', function (e) {
           var b = e.target.closest('.btn-hedit'); if (!b) return;
@@ -464,7 +469,7 @@
         rows = rows || [];
         ctx.el.innerHTML =
           '<div class="page-head"><div><h1 class="page-title">Kegiatan Perusahaan</h1><p class="page-sub">Dokumentasi kegiatan lapangan &amp; operasional. Item berstatus <strong>Published</strong> tampil otomatis di Website Publik.</p></div>' +
-          '<button type="button" class="btn btn-primary" id="btn-act-add">' + w.ico('plus', 16) + ' Tambah Kegiatan</button></div>' +
+          '<div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn btn-outline" id="btn-act-print">' + w.ico('print', 16) + ' Cetak / PDF</button><button type="button" class="btn btn-primary" id="btn-act-add">' + w.ico('plus', 16) + ' Tambah Kegiatan</button></div></div>' +
           '<div class="grid grid-3">' +
             (rows.length ? rows.map(function (a) {
               return '<article class="card" style="display:flex;flex-direction:column;gap:10px">' +
@@ -473,7 +478,7 @@
                 '<h4>' + esc(a.judul) + '</h4>' +
                 '<div style="font-size:12px;color:var(--primary)">' + esc(a.lokasi || '-') + ' · ' + esc(a.kategori || 'Kegiatan') + '</div>' +
                 '<p style="font-size:13px;color:var(--muted);flex:1">' + esc(a.deskripsi) + '</p>' +
-                '<button type="button" class="btn btn-outline btn-sm btn-aedit" data-id="' + esc(a.id) + '">Edit &amp; Atur Publikasi</button>' +
+                '<button type="button" class="btn btn-outline btn-sm btn-aedit no-print" data-id="' + esc(a.id) + '">Edit &amp; Atur Publikasi</button>' +
               '</article>';
             }).join('') : '<div class="card" style="grid-column:1 / -1;text-align:center;color:var(--muted)">Belum ada kegiatan tercatat.</div>') +
           '</div>';
@@ -505,6 +510,7 @@
               .catch(function (err) { K.UI.toast(err.message, 'err'); });
           });
         }
+        ctx.el.querySelector('#btn-act-print').onclick = function () { w.print(); };
         ctx.el.querySelector('#btn-act-add').onclick = function () { openForm(null); };
         ctx.el.addEventListener('click', function (e) {
           var b = e.target.closest('.btn-aedit'); if (!b) return;
