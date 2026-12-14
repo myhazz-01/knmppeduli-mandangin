@@ -1,4 +1,4 @@
-/* dashboard.js — Dashboard Operasional Internal (KPI, Grafik SVG Tren & Kondisi, Aktivitas Terbaru, Notifikasi, & Alert Sync Drive). */
+/* dashboard.js — Dashboard Operasional Internal (KPI, Grafik SVG Tren & Kondisi, Aktivitas Terbaru, Notifikasi, Alert Sync Drive, & Cetak/PDF). */
 (function (w) {
   'use strict';
   var K = w.KNMP;
@@ -71,20 +71,22 @@
         var k = d.kpis || {};
         var donut = renderDonutSvg(d.condBreakdown || {});
         var showVal = K.Sesi.showValueRp();
+        var compName = (K.Sesi.boot && K.Sesi.boot.branding && K.Sesi.boot.branding.COMPANY_NAME) || 'KNMPPEDULI-MANDANGIN';
 
         ctx.el.innerHTML =
           '<div class="page-head">' +
-            '<div><h1 class="page-title">Dashboard Operasional</h1><p class="page-sub">Ringkasan stok ikan, produksi, panen, kondisi mutu, dan aktivitas terbaru.</p></div>' +
-            '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">' +
+            '<div><h1 class="page-title">Dashboard Operasional</h1><p class="page-sub">' + esc(compName) + ' · Periode: ' + esc(st.startDate || 'Awal') + ' s/d ' + esc(st.endDate || 'Sekarang') + '</p></div>' +
+            '<div class="no-print" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">' +
               '<input type="date" id="d-start" class="form-control" style="width:auto" value="' + esc(st.startDate || '') + '">' +
               '<span style="color:var(--muted)">s/d</span>' +
               '<input type="date" id="d-end" class="form-control" style="width:auto" value="' + esc(st.endDate || '') + '">' +
               '<button type="button" class="btn btn-outline btn-sm" id="d-refresh">' + w.ico('refresh', 15) + ' Segarkan</button>' +
+              '<button type="button" class="btn btn-primary btn-sm" id="d-print">' + w.ico('print', 15) + ' Cetak / PDF</button>' +
             '</div>' +
           '</div>' +
 
           (d.syncFailItems && d.syncFailItems.length ? (
-            '<div class="card" style="background:var(--red-bg);border-color:#FECACA;margin-bottom:18px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px">' +
+            '<div class="card no-print" style="background:var(--red-bg);border-color:#FECACA;margin-bottom:18px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px">' +
               '<div><strong style="color:var(--red-ink)">Peringatan Sinkronisasi Drive (' + d.syncFailItems.length + ' berkas GAGAL)</strong><div style="font-size:13px;color:var(--red-ink)">Terdapat berkas foto yang izin akses Drive-nya gagal disinkronkan saat perubahan status publikasi.</div></div>' +
               '<button type="button" class="btn btn-danger btn-sm" id="btn-retry-sync">Sinkronkan Ulang Sekarang</button>' +
             '</div>'
@@ -125,7 +127,7 @@
 
           '<div class="grid grid-12">' +
             '<div class="card span-7">' +
-              '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><h3>Aktivitas Operasional Terbaru</h3><a href="#/audit" style="font-size:12.5px;color:var(--primary);font-weight:600">Lihat Semua →</a></div>' +
+              '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><h3>Aktivitas Operasional Terbaru</h3><a href="#/audit" class="no-print" style="font-size:12.5px;color:var(--primary);font-weight:600">Lihat Semua →</a></div>' +
               '<div style="display:grid;gap:10px">' +
                 ((d.recentLogs && d.recentLogs.length) ? d.recentLogs.map(function (l) {
                   return '<div style="display:flex;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--border);border-radius:10px">' +
@@ -136,7 +138,7 @@
               '</div>' +
             '</div>' +
             '<div class="card span-5">' +
-              '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><h3>Notifikasi Penting</h3><a href="#/notifikasi" style="font-size:12.5px;color:var(--primary);font-weight:600">Buka Pusat Notifikasi →</a></div>' +
+              '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><h3>Notifikasi Penting</h3><a href="#/notifikasi" class="no-print" style="font-size:12.5px;color:var(--primary);font-weight:600">Buka Pusat Notifikasi →</a></div>' +
               '<div style="display:grid;gap:10px">' +
                 ((d.notifs && d.notifs.length) ? d.notifs.map(function (n) {
                   var cls = n.severity === 'critical' ? 'badge-red' : n.severity === 'warning' ? 'badge-amber' : 'badge-blue';
@@ -158,6 +160,9 @@
         ctx.el.querySelector('#d-end').onchange = applyDate;
         ctx.el.querySelector('#d-refresh').onclick = function () {
           K.Q('dash.summary', { startDate: st.startDate || '', endDate: st.endDate || '', _fresh: true }, { paksa: true }).then(function () { K.Router.muatUlang(); });
+        };
+        ctx.el.querySelector('#d-print').onclick = function () {
+          w.print();
         };
         var retryBtn = ctx.el.querySelector('#btn-retry-sync');
         if (retryBtn) {
