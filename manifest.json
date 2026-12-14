@@ -1,0 +1,17 @@
+{
+  "name": "KNMPPEDULI-MANDANGIN",
+  "short_name": "KNMP Mandangin",
+  "description": "Portal Informasi & Sistem Operasional Perikanan KNMPPEDULI-MANDANGIN",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#EEF4FB",
+  "theme_color": "#0B4F6C",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='36' fill='%230B4F6C'/%3E%3Cpath d='M96 36c-22 0-40 16-44 37l44 19 44-19c-4-21-22-37-44-37zm-52 56c0 30 23 56 52 64 29-8 52-34 52-64l-52 22-52-22z' fill='%2389F5E7'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
